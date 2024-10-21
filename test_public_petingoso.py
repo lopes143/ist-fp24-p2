@@ -1,6 +1,6 @@
 import pytest 
 import sys
-import FP2425P2 as fp # <--- Change the name projectoFP to the file name with your project
+import Projeto2_privado as fp # <--- Change the name projectoFP to the file name with your project
 
 class TestCustom:
     def test_1(self):
