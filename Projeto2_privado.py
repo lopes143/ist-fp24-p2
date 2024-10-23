@@ -34,17 +34,17 @@ def cria_posicao(col, lin):
 
 def obtem_pos_col(pos):
     """
-    Receve uma posição e devolve a respetiva coluna no formato da posição, ou seja, sem representação.
+    Receve uma posição e devolve a respetiva letra coluna.
     Parameters:
         pos (position): Posição
     Returns:
-        int: Número da coluna
+        str: Número da coluna
     """
-    return pos[0]
+    return chr(pos[0]+96)
 
 def obtem_pos_lin(pos):
     """
-    Receve uma posição e devolve a respetiva linha no formato da posição, ou seja, sem representação.
+    Receve uma posição e devolve o respetivo número da linha.
     Parameters:
         pos (position): Posição
     Returns:
@@ -62,7 +62,7 @@ def eh_posicao(arg):
     """
     if type(arg)==tuple and len(arg)==2:
         if type(arg[0])==type(arg[1])==int:
-            if 1<=obtem_pos_col(arg)<=10 and 1<=obtem_pos_lin(arg)<=10:
+            if 1<=ord(obtem_pos_col(arg))-96<=10 and 1<=obtem_pos_lin(arg)<=10:
                 return True
             else:
                 return False
@@ -90,7 +90,7 @@ def posicao_para_str(p):
     Returns:
         str: Cadeia de caracteres do valor correspondente à posição (ex: `a2`, `c5`)
     """
-    return str(chr(obtem_pos_col(p)+96))+str(obtem_pos_lin(p))
+    return str(obtem_pos_col(p))+str(obtem_pos_lin(p))
 
 def str_para_posicao(s):
     """
@@ -113,7 +113,7 @@ def eh_posicao_valida(pos, n):
     """
     if not (eh_posicao(pos)):
         valueerror(eh_posicao_valida)
-    return 0<obtem_pos_col(pos)<=n*2 and 0<obtem_pos_lin(pos)<=n*2 and 2<=n<=5
+    return 0<ord(obtem_pos_col(pos))+96<=n*2 and 0<obtem_pos_lin(pos)<=n*2 and 2<=n<=5
 
 def obtem_posicoes_adjacentes(pos, n, diag):
     """
@@ -122,17 +122,17 @@ def obtem_posicoes_adjacentes(pos, n, diag):
 
     PROCURAR MELHOR MÉTODO
     """
-    #  1   2   3
-    #  8  pos  4
-    #  7   6   5
-    adj=(((obtem_pos_col(pos))-1,obtem_pos_lin(pos)-1), 
-         ((obtem_pos_col(pos)),  obtem_pos_lin(pos)-1), 
+    #  8   1   2
+    #  7  pos  3
+    #  6   5   4
+    adj=(((obtem_pos_col(pos)),  obtem_pos_lin(pos)-1), 
          ((obtem_pos_col(pos))+1,obtem_pos_lin(pos)-1),
          ((obtem_pos_col(pos))+1,obtem_pos_lin(pos)), 
          ((obtem_pos_col(pos))+1,obtem_pos_lin(pos)+1), 
          ((obtem_pos_col(pos)),  obtem_pos_lin(pos)+1), 
          ((obtem_pos_col(pos))-1,obtem_pos_lin(pos)+1), 
-         ((obtem_pos_col(pos))-1,obtem_pos_lin(pos)))
+         ((obtem_pos_col(pos))-1,obtem_pos_lin(pos)),
+         ((obtem_pos_col(pos))-1,obtem_pos_lin(pos)-1))
     
     outTupl=()
     if diag==True:
@@ -145,7 +145,7 @@ def obtem_posicoes_adjacentes(pos, n, diag):
         #Só ortogonais
         #Como as diagonais no tuplo acima estão alternadas e os respetivos índices são pares, pode ser filtrado por uma verificação se o índice é par ou não
         for i in range(0, len(adj)):
-            if eh_posicao(adj[i]) and i%2!=0:
+            if eh_posicao(adj[i]) and i%2==0:
                 if eh_posicao_valida(adj[i], n):
                     outTupl += (adj[i], )
     # if eh_posicao_valida(str(chr(ord(obtem_pos_col(pos))-1))+str(obtem_pos_lin(pos)-1), n) and diag:
@@ -181,8 +181,8 @@ def ordena_posicoes(tup, n):
     for dist in [x/10 for x in range(5, 5+10*n, 10)]: #Distâncias: 0.5, 1.5, 2.5, 3.5, 4.5
         #dist corresponde à distância a ser verificada, começando pela mais pequena até à maior possível
         #este método vai já deixar as posições ordenadas por distância, depois por ordem de posição
-        for linh in range(1, n+1): #Linhas
-            for coln in range(1, n+1): #Colunas: no formato int
+        for linh in range(1, n*2+1): #Linhas
+            for coln in range(1, n*2+1): #Colunas: no formato int
                 if max(abs(coln-poscentral[0]), abs(linh-poscentral[1]))==dist and cria_posicao(chr(coln+96), linh) in tup:
                     #O coln e linh vai passar por todas as posições do tabuleiro
                     #Se houver uma posição que tenha a posição a verificar, e que esteja no tuplo, é para adicionar ao tuplo de saída
@@ -190,5 +190,5 @@ def ordena_posicoes(tup, n):
 
     return outTup
 
-tup = (cria_posicao('a',1), cria_posicao('a',3), cria_posicao('b',1), cria_posicao('b',2))
-print(tuple(posicao_para_str(i) for i in ordena_posicoes(tup, 2)))
+i1 = cria_posicao('a', 2)
+print(tuple(posicao_para_str(i) for i in obtem_posicoes_adjacentes(i1, 2, False)))
