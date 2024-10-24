@@ -1,9 +1,5 @@
 # This is the Python script for your project
 
-def valueerror(func):
-    """FAZER DOCSTRINGS"""
-    raise ValueError(f'{func}: argumentos invalidos')
-
 # def obtem_dimensao(n):
 #     """
 #     FAZER DOCSTRINGS
@@ -21,11 +17,9 @@ def cria_posicao(col, lin):
         position: A representação da posição é um tuplo (coluna, linha), em  que a letra é convertida para um número"""
     #A posição é caracterizada como um tuplo: é imutável e hashable
     if not (type(col)==str and type(lin)==int):
-        valueerror('cria_posicao')
-        #raise ValueError('cria_posicao: argumentos invalidos')
+        raise ValueError('cria_posicao: argumentos invalidos')
     if not (len(col)==1 and ord(col) in tuple(range(97, 107)) and 1<=lin<=10):
-        valueerror('cria_posicao')
-        #raise ValueError('cria_posicao: argumentos invalidos')
+        raise ValueError('cria_posicao: argumentos invalidos')
     return (ord(col)-96, lin)
 
 def obtem_pos_col(pos):
@@ -147,27 +141,27 @@ def ordena_posicoes(tup, n):
 #A representação da pedra é um tuplo com uma string: X para preta, O para branca ou ' ' para neutra
 def cria_pedra_branca():
     """FAZER DOCSTRINGS"""
-    return (-1,)
+    return -1
 
 def cria_pedra_preta():
     """FAZER DOCSTRINGS"""
-    return (1,)
+    return 1
 
 def cria_pedra_neutra():
     """FAZER DOCSTRINGS"""
-    return (0,)
+    return 0
 
 def eh_pedra(arg):
     """FAZER DOCSTRINGS"""
-    return type(arg)==tuple and arg in (cria_pedra_branca(), cria_pedra_preta(), cria_pedra_neutra())
+    return type(arg)==int and arg in (cria_pedra_branca(), cria_pedra_preta(), cria_pedra_neutra())
 
 def eh_pedra_branca(ped):
     """FAZER DOCSTRINGS"""
-    return ped[0]==-1
+    return ped==cria_pedra_branca()
 
 def eh_pedra_preta(ped):
     """FAZER DOCSTRINGS"""
-    return ped[0]==1
+    return ped[0]==cria_pedra_preta()
 
 def pedras_iguais(ped1, ped2):
     """FAZER DOCSTRINGS"""
@@ -193,5 +187,21 @@ def pedra_para_int(ped):
 #TAD Tabuleiro
 def cria_tabuleiro_vazio(n):
     """FAZER DOCSTRINGS"""
-    if type(n)!=int or n<2 or n>5:
-        return valueerror('cria_tabuleiro_vazio')
+    if type(n)!=int:
+        return ValueError('cria_tabuleiro_vazio: argumento invalido')
+    if not (2<=n<=5):
+        return ValueError('cria_tabuleiro_vazio: argumento invalido')
+    tab={}
+    for linh in range(1,2*n+1):
+        for coln in range(1,2*n+1):
+            tab[cria_posicao(chr(coln+96), linh)]=cria_pedra_neutra()
+    return tab
+
+def cria_tabuleiro(n, tPreto, tBranco):
+    if not (type(n)==int and type(tPreto)==tuple and type(tBranco)==tuple):
+        return ValueError('cria_tabuleiro: argumentos invalidos')
+    if not (2<=n<=5):
+        return ValueError('cria_tabuleiro: argumentos invalidos')
+    tab = cria_tabuleiro_vazio(n)
+    if type(n)!=int or 
+    for i in tPreto:
