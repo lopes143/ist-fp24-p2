@@ -23,15 +23,24 @@ def cria_posicao(col, lin):
     return (ord(col)-96, lin)
 
 def obtem_pos_col(pos):
-    """Receve uma posição e devolve a respetiva letra coluna.
+    """Recebe uma posição e devolve a respetiva letra da coluna.
     Parameters:
         pos (position): Posição
     Returns:
         str: Número da coluna"""
     return chr(pos[0]+96)
 
+def obtem_pos_col_int(pos):
+    """Mesmo funcionamento de `obtem_pos_col`, mas retorna o valor da implementação do TAD posição, que é um inteiro
+    Parameters:
+        pos (position): Posição
+    Returns:
+        int: Número da coluna"""
+    return pos[0]
+
+
 def obtem_pos_lin(pos):
-    """Receve uma posição e devolve o respetivo número da linha.
+    """Recebe uma posição e devolve o respetivo número da linha.
     Parameters:
         pos (position): Posição
     Returns:
@@ -46,7 +55,7 @@ def eh_posicao(arg):
         bool: `True` se for uma posição ou `False` se não for"""
     if type(arg)==tuple and len(arg)==2:
         if type(arg[0])==type(arg[1])==int:
-            if 1<=ord(obtem_pos_col(arg))-96<=10 and 1<=obtem_pos_lin(arg)<=10:
+            if 1<=obtem_pos_col_int(arg)-96<=10 and 1<=obtem_pos_lin(arg)<=10:
                 return True
             else:
                 return False
@@ -89,7 +98,7 @@ def eh_posicao_valida(pos, n):
         boolean: `True` se _pos_ for válida ou `False` se não for"""
     if not (eh_posicao(pos)):
         return False
-    return 0<ord(obtem_pos_col(pos))-96<=n*2 and 0<obtem_pos_lin(pos)<=n*2 and 2<=n<=5
+    return 0<obtem_pos_col(pos)<=n*2 and 0<obtem_pos_lin(pos)<=n*2 and 2<=n<=5
 
 def obtem_posicoes_adjacentes(pos, n, diag):
     """Recebe uma posição e um valor de n-órbitas do tabuleiro e retorna um tuplo com as posições do tabuleiro adjacentes à posição.
@@ -161,7 +170,7 @@ def eh_pedra_branca(ped):
 
 def eh_pedra_preta(ped):
     """FAZER DOCSTRINGS"""
-    return ped[0]==cria_pedra_preta()
+    return ped==cria_pedra_preta()
 
 def pedras_iguais(ped1, ped2):
     """FAZER DOCSTRINGS"""
@@ -188,20 +197,105 @@ def pedra_para_int(ped):
 def cria_tabuleiro_vazio(n):
     """FAZER DOCSTRINGS"""
     if type(n)!=int:
-        return ValueError('cria_tabuleiro_vazio: argumento invalido')
+        raise ValueError('cria_tabuleiro_vazio: argumento invalido')
     if not (2<=n<=5):
-        return ValueError('cria_tabuleiro_vazio: argumento invalido')
+        raise ValueError('cria_tabuleiro_vazio: argumento invalido')
     tab={}
+    #O tabuleiro é um dicionário cujas chaves são TADs posição e os valores TADs pedra
+    #O tabuleiro, mesmo que vazio ou parcialmente cheio, já tem todas chaves correspondentes às posições da dada dimensão
     for linh in range(1,2*n+1):
         for coln in range(1,2*n+1):
             tab[cria_posicao(chr(coln+96), linh)]=cria_pedra_neutra()
     return tab
 
 def cria_tabuleiro(n, tPreto, tBranco):
+    """FAZER DOCSTRINGS"""
     if not (type(n)==int and type(tPreto)==tuple and type(tBranco)==tuple):
-        return ValueError('cria_tabuleiro: argumentos invalidos')
+        raise ValueError('cria_tabuleiro: argumentos invalidos')
     if not (2<=n<=5):
-        return ValueError('cria_tabuleiro: argumentos invalidos')
+        raise ValueError('cria_tabuleiro: argumentos invalidos')
     tab = cria_tabuleiro_vazio(n)
-    if type(n)!=int or 
     for i in tPreto:
+        if tab[i]==cria_pedra_neutra():
+            tab[i]=cria_pedra_preta()
+        else:
+            #Se a posição a que for adicionar já estiver ocupada, dá erro
+            #Supostamente não deveria dar erro aqui, visto que o tabuleiro vem vazio,
+            #mas pelo sim pelo não tá cá
+            raise ValueError('cria_tabuleiro: argumentos invalidos')
+    for i2 in tBranco:
+        if tab[i2]==cria_pedra_neutra():
+            tab[i2]=cria_pedra_branca()
+        else:
+            #Se a posição a que for adicionar já estiver ocupada, dá erro
+            raise ValueError('cria_tabuleiro: argumentos invalidos')
+    return tab
+
+def cria_copia_tabuleiro(tab):
+    """FAZER DOCSTRINGS"""
+    return tab.copy()
+
+def obtem_numero_orbitas(tab):
+    """FAZER DOCSTRINGS"""
+    for i in range(2, 6):
+        if cria_posicao(chr(i*2+96), i*2)==list(tab.keys())[-1]:
+            #O cria_posição devolve a posição com maiores coordenadas (última coluna e última linha)
+            #Para cada número de órbitas válido (2<=n<=5)
+            #Se a posição for igual à última chave do tabuleiro, então temos o número de órbitas certo
+            return i
+        
+def obtem_pedra(tab, pos):
+    """FAZER DOCSTRINGS"""
+    #O tabuleiro já tem todas as posições possíveis
+    #Por isso é só retornar esse valor, mesmo que seja vazio (pedra neutra)
+    return tab[pos]
+
+def obtem_linha_horizontal(tab, pos):
+    """FAZER DOCSTRINGS"""
+    output=()
+    for i in tab.keys():
+        if obtem_pos_lin(i)==obtem_pos_lin(pos):
+            #O valor da linha é igual ao valor da posição
+            #Logo pertence à mesma linha
+            output+=((i,tab[i]),)
+    return output
+
+def obtem_linha_vertical(tab, pos):
+    """FAZER DOCSTRINGS"""
+    output=()
+    for i in tab.keys():
+        if obtem_pos_col_int(i)==obtem_pos_col_int(pos):
+            #O valor da coluna é igual ao valor da posição
+            #Logo pertence à mesma coluna
+            output+=((i,tab[i]),)
+    return output
+
+def obtem_linhas_diagonais(tup, pos):
+    linh, coln = obtem_pos_lin(pos),obtem_pos_col_int(pos)
+    diag1 = diag2 = ()
+    while coln>0 and linh>0:
+        coln, linh = coln-1, linh-1
+    while coln<obtem_pos_col_int(pos) and linh<obtem_pos_lin(pos):
+        diag1+= ()
+
+
+# def obtem_diagonais(tab,pos):
+#     nrows, ncols = obtem_dimensao(tab)
+    
+#     r,c = pos_to_coord(tab,pos)
+#     diag1 = ()
+#     while r > 0 and c > 0:
+#         r,c = r-1,c-1
+#     while r < nrows and c < ncols:
+#         diag1 += (coord_to_pos(tab,r,c),)
+#         r,c = r+1,c+1
+
+#     r,c = pos_to_coord(tab,pos)
+#     diag2 = ()
+#     while r < nrows-1 and c > 0:
+#         r,c = r+1,c-1
+#     while r >= 0 and c < ncols:
+#         diag2 += (coord_to_pos(tab,r,c),)
+#         r,c = r-1,c+1
+        
+#     return(diag1,diag2)

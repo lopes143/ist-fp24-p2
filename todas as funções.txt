@@ -1,42 +1,42 @@
 TAD Posição (1,5 v)
-  - cria_posicao
+  # cria_posicao
   
-  - obtem_pos_col
-  - obtem_pos_lin
+  # obtem_pos_col
+  # obtem_pos_lin
   
-  - eh_posicao
+  # eh_posicao
   
-  - posicoes_iguais
+  # posicoes_iguais
   
-  - posicao_para_str
-  - str_para_posicao
+  # posicao_para_str
+  # str_para_posicao
   
-  - eh_posicao_valida
-  - obtem_posicoes_jogador
-  - ordena_posicoes
+  # eh_posicao_valida
+  # obtem_posicoes_jogador
+  # ordena_posicoes
   
 TAD Pedra (1,5 v)
-  - cria_pedra_branca
-  - cria_pedra_preta
-  - cria_pedra_neutra
+  # cria_pedra_branca
+  # cria_pedra_preta
+  # cria_pedra_neutra
   
-  - eh_pedra
-  - eh_pedra_branca
-  - eh_pedra_preta
+  # eh_pedra
+  # eh_pedra_branca
+  # eh_pedra_preta
   
-  - eh_pedras_iguais
+  # eh_pedras_iguais
   
-  - pedra_para_str
+  # pedra_para_str
   
-  - eh_pedra_jogador
-  - pedra_para_int
+  # eh_pedra_jogador
+  # pedra_para_int
   
 TAD tabuleiro (4,0 v)
-  - cria_tabuleiro_vazio
-  - cria_tabuleiro
-  - cria_copia_tabuleiro
+  # cria_tabuleiro_vazio
+  # cria_tabuleiro
+  # cria_copia_tabuleiro
   
-  - obtem_numero_orbitas
+  # obtem_numero_orbitas
   - obtem_pedra
   - obtem_linha_horizontal
   - obtem_linha_vertical
