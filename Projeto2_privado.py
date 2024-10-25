@@ -102,7 +102,8 @@ def eh_posicao_valida(pos, n):
 
 def obtem_posicoes_adjacentes(pos, n, diag):
     """Recebe uma posição e um valor de n-órbitas do tabuleiro e retorna um tuplo com as posições do tabuleiro adjacentes à posição.
-    Recebe também o indicador `ort` que identifica se são todas as posições adjacentes ou só as ortogonais"""
+    Recebe também o indicador `ort` que identifica se são todas as posições adjacentes ou só as ortogonais
+    ACABAR DOCSTRING"""
     #  8   1   2
     #  7  pos  3
     #  6   5   4 
@@ -215,7 +216,7 @@ def cria_tabuleiro(n, tPreto, tBranco):
         raise ValueError('cria_tabuleiro: argumentos invalidos')
     tab = cria_tabuleiro_vazio(n)
     for i in tPreto:
-        if tab[i]==cria_pedra_neutra():
+        if obtem_pedra(tab, i)==cria_pedra_neutra():
             tab[i]=cria_pedra_preta()
         else:
             #Se a posição a que for adicionar já estiver ocupada, dá erro
@@ -223,7 +224,7 @@ def cria_tabuleiro(n, tPreto, tBranco):
             #mas pelo sim pelo não tá cá
             raise ValueError('cria_tabuleiro: argumentos invalidos')
     for i2 in tBranco:
-        if tab[i2]==cria_pedra_neutra():
+        if obtem_pedra(tab, i2)==cria_pedra_neutra():
             tab[i2]=cria_pedra_branca()
         else:
             #Se a posição a que for adicionar já estiver ocupada, dá erro
@@ -256,7 +257,7 @@ def obtem_linha_horizontal(tab, pos):
         if obtem_pos_lin(i)==obtem_pos_lin(pos):
             #O valor da linha é igual ao valor da posição
             #Logo pertence à mesma linha
-            output+=((i,tab[i]),)
+            output+=((i,obtem_pedra(tab, i)),)
     return output
 
 def obtem_linha_vertical(tab, pos):
@@ -266,7 +267,7 @@ def obtem_linha_vertical(tab, pos):
         if obtem_pos_col_int(i)==obtem_pos_col_int(pos):
             #O valor da coluna é igual ao valor da posição
             #Logo pertence à mesma coluna
-            output+=((i,tab[i]),)
+            output+=((i,obtem_pedra(tab, i)),)
     return output
 
 def obtem_linhas_diagonais(tab, pos):
@@ -307,12 +308,13 @@ def coloca_pedra(tab, pos, ped):
     tab[pos]=ped
     return tab
 
-def remove_pedra(tab, pos, ped):
+def remove_pedra(tab, pos):
     """FAZER DOCSTRINGS"""
     tab[pos]=cria_pedra_neutra()
     return tab
 
 def eh_tabuleiro(tab):
+    """FAZER DOCSTRINGS"""
     if type(tab)==dict:
         for i in tab.keys():
             if not eh_posicao(i):
@@ -326,7 +328,12 @@ def eh_tabuleiro(tab):
     #Se chegou aqui é pq o tabuleiro é válido
     return True
 
+def tabuleiros_iguais(tab1, tab2):
+    """FAZER DOCSTRINGS"""
+    return eh_tabuleiro(tab1) and eh_tabuleiro(tab2) and tab1==tab2
+
 def tabuleiro_para_str(tab):
+    """FAZER DOCSTRINGS"""
     currentLin=1
     linCount=1
     colCount=1
@@ -361,3 +368,111 @@ def tabuleiro_para_str(tab):
         outputLine+=str(i)
     
     return outputLine
+
+def move_pedra(tab, pos_init, pos_aft):
+    """FAZER DOCSTRINGS"""
+    #O valor da nova posição é o valor da posição antiga
+    #A posição antiga passa a ficar desocupada, ou seja, é uma pedra neutra
+    tab[pos_aft]=obtem_pedra(tab, pos_init)
+    tab[pos_init]=cria_pedra_neutra()
+    return tab
+
+def obtem_posicao_seguinte(tab, pos, clockwise):
+    """FAZER DOCSTRINGS
+    NÃO ESTÁ A FUNCIONAR"""
+    def dist(pos, posc):
+        return max(abs(obtem_pos_col_int(pos)-posc[0]), abs(obtem_pos_lin(pos)-posc[1]))
+    posOrbital=[]
+    poscentral = ((1+2*int((list(tab.keys())[-1][0])/2))/2, (1+2*int((list(tab.keys())[-1][0])/2))/2)
+    adj=obtem_posicoes_adjacentes(pos, int(list(tab.keys())[-1][0])/2,  False)
+    #[Acima, direita, abaixo, esquerda]
+    adjMesmaDist=()
+    
+    
+    for i in adj:
+        if dist(i, poscentral)==dist(pos, poscentral):
+            #A nova posição tem que ter a mesma distância ao centro que a posição original
+            adjMesmaDist+=(i,)
+            #(direita, esquerda) ou (cima, baixo) ou (baixo, esquerda) ou (cima, esquerda)
+
+    if clockwise:
+        #Sentido horário
+        if adjMesmaDist[0] in ((obtem_pos_col_int(pos),obtem_pos_lin(pos)+1),(obtem_pos_col_int(pos)-1, obtem_pos_lin(pos))):
+            #A primeira posição do tuplo está em baixo ou à esquerda
+            #Se sim, deve-se adicionar a primeira posição, senão é a segunda
+            return adjMesmaDist[-1]
+        else:
+            return adjMesmaDist[0]
+    else:
+        #Sentido anti-horário
+        if adjMesmaDist[0] in (cria_posicao(chr(obtem_pos_col_int(pos)+96), obtem_pos_lin(pos)+1),cria_posicao(chr(obtem_pos_col_int(pos)+96-1), obtem_pos_lin(pos))):
+            return adjMesmaDist[0]
+        else:
+            return adjMesmaDist[-1]
+    #NÃO ESTÁ A FUNCIONAR
+
+        
+    #     #A dist. de Chebyshev faz com que, ao ler o tabuleiro sequecialmente, a primeira posição a ter a distância-alvo será o canto superior esquerdo da orbital
+    #     for i in list(tab.keys()):
+    #         if max(abs(obtem_pos_col_int(i)-poscentral[0]), abs(obtem_pos_lin(i)-poscentral[1]))==dist:
+    #             primeiraPosOrbital=i
+
+    # else:
+    #     #Sentido anti-horário
+
+    #     for dist in [x/10 for x in range(5, 5+10*n, 10)]: #Distâncias: 0.5, 1.5, 2.5, 3.5, 4.5
+    #     #dist corresponde à distância a ser verificada, começando pela mais pequena até à maior possível
+    #     #este método vai já deixar as posições ordenadas por distância, depois por ordem de posição
+    #     for linh in range(1, n*2+1): #Linhas
+    #         for coln in range(1, n*2+1): #Colunas: no formato int
+    #             if max(abs(coln-poscentral[0]), abs(linh-poscentral[1]))==dist and cria_posicao(chr(coln+96), linh) in tup:
+    #                 #O coln e linh vai passar por todas as posições do tabuleiro
+    #                 #Se houver uma posição que tenha a posição a verificar, e que esteja no tuplo, é para adicionar ao tuplo de saída
+    #                 outTup += (cria_posicao(chr(coln+96),linh),)
+
+    
+def roda_tabuleiro(tab):
+    """FAZER DOCSTRINGS"""
+    tab_new=tab.copy()
+    for i in tab.keys():
+        #Cada chave é única e corresponde a uma e só uma posição
+        #Ou seja, ao copiar os valores para o novo tabuleiro, não deve haver conflitos entre pedras
+        tab[i]=tab_new[obtem_posicao_seguinte(tab, i, False)]
+    return tab_new
+
+def verifica_linha_pedras(tab, pos, ped, k):
+    """FAZER DOCSTRINGS"""
+    def verifica_linha_pedras_aux(elem, tab, pos, ped, k):
+        elemSeq=[] #Lista para guardar a sequência detetada temporariamente
+        for i in elem:
+            if len(elemSeq)>=k and pos in elemSeq:
+                #Já temos uma sequência que cumpre os requisitos, já nem é preciso correr mais a função
+                return True
+            elif len(elemSeq)==0:
+                #A lista começa vazia, por isso temos de adicionar o primeiro elemento da lista e começar a avaliação para o segundo
+                elemSeq.append(i[0])
+            elif i[1]==ped:
+                #Estamos perante uma sequência, ou seja, o valor atualmente lido é igual ao anterior
+                elemSeq.append(i[0])
+            else:
+                #O valor não é igual, ou seja, já não existe sequência
+                elemSeq.clear()
+                elemSeq.append(i[0]) #Volta a adicionar o último valor para a próxima verificação funcionar
+    
+    if verifica_linha_pedras_aux(obtem_linha_vertical(tab, pos), tab, pos, ped, k):
+        return True
+    elif verifica_linha_pedras_aux(obtem_linha_horizontal(tab, pos), tab, pos, ped, k):
+        return True
+    elif verifica_linha_pedras_aux(obtem_linhas_diagonais(tab, pos)[0], tab, pos, ped, k):
+        return True
+    elif verifica_linha_pedras_aux(obtem_linhas_diagonais(tab, pos)[1], tab, pos, ped, k):
+        return True
+    else:
+        return False
+    
+def eh_vencedor(tab, ped):
+    """FAZER DOCSTRINGS"""
+    for i in obtem_posicoes_pedra(tab, ped):
+        if verifica_linha_pedras(tab, i, ped, 2*int((list(tab.keys())[-1][0])/2)):
+            return True
+    return False
