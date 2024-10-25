@@ -378,8 +378,7 @@ def move_pedra(tab, pos_init, pos_aft):
     return tab
 
 def obtem_posicao_seguinte(tab, pos, clockwise):
-    """FAZER DOCSTRINGS
-    NÃO ESTÁ A FUNCIONAR"""
+    """FAZER DOCSTRINGS"""
     def dist(pos, posc):
         return max(abs(obtem_pos_col_int(pos)-posc[0]), abs(obtem_pos_lin(pos)-posc[1]))
     posOrbital=[]
@@ -388,57 +387,45 @@ def obtem_posicao_seguinte(tab, pos, clockwise):
     #[Acima, direita, abaixo, esquerda]
     adjMesmaDist=()
     
-    
     for i in adj:
         if dist(i, poscentral)==dist(pos, poscentral):
-            #A nova posição tem que ter a mesma distância ao centro que a posição original
+            #A nova posição tem que ter a mesma distância ao centro que a posição incicial
             adjMesmaDist+=(i,)
-            #(direita, esquerda) ou (cima, baixo) ou (baixo, esquerda) ou (cima, esquerda)
+            #(direita, esquerda) ou (cima, baixo) ou (baixo, esquerda) ou (cima, esquerda), etc...
+            #Vai ter sempre só 2 elementos
 
-    if clockwise:
-        #Sentido horário
-        if adjMesmaDist[0] in ((obtem_pos_col_int(pos),obtem_pos_lin(pos)+1),(obtem_pos_col_int(pos)-1, obtem_pos_lin(pos))):
-            #A primeira posição do tuplo está em baixo ou à esquerda
-            #Se sim, deve-se adicionar a primeira posição, senão é a segunda
-            return adjMesmaDist[-1]
-        else:
-            return adjMesmaDist[0]
-    else:
-        #Sentido anti-horário
-        if adjMesmaDist[0] in (cria_posicao(chr(obtem_pos_col_int(pos)+96), obtem_pos_lin(pos)+1),cria_posicao(chr(obtem_pos_col_int(pos)+96-1), obtem_pos_lin(pos))):
-            return adjMesmaDist[0]
-        else:
-            return adjMesmaDist[-1]
-    #NÃO ESTÁ A FUNCIONAR
-
-        
-    #     #A dist. de Chebyshev faz com que, ao ler o tabuleiro sequecialmente, a primeira posição a ter a distância-alvo será o canto superior esquerdo da orbital
-    #     for i in list(tab.keys()):
-    #         if max(abs(obtem_pos_col_int(i)-poscentral[0]), abs(obtem_pos_lin(i)-poscentral[1]))==dist:
-    #             primeiraPosOrbital=i
-
-    # else:
-    #     #Sentido anti-horário
-
-    #     for dist in [x/10 for x in range(5, 5+10*n, 10)]: #Distâncias: 0.5, 1.5, 2.5, 3.5, 4.5
-    #     #dist corresponde à distância a ser verificada, começando pela mais pequena até à maior possível
-    #     #este método vai já deixar as posições ordenadas por distância, depois por ordem de posição
-    #     for linh in range(1, n*2+1): #Linhas
-    #         for coln in range(1, n*2+1): #Colunas: no formato int
-    #             if max(abs(coln-poscentral[0]), abs(linh-poscentral[1]))==dist and cria_posicao(chr(coln+96), linh) in tup:
-    #                 #O coln e linh vai passar por todas as posições do tabuleiro
-    #                 #Se houver uma posição que tenha a posição a verificar, e que esteja no tuplo, é para adicionar ao tuplo de saída
-    #                 outTup += (cria_posicao(chr(coln+96),linh),)
-
+    if adjMesmaDist[0] == (obtem_pos_col_int(pos),obtem_pos_lin(pos)-1) and adjMesmaDist[1] == (obtem_pos_col_int(pos),obtem_pos_lin(pos)+1) and obtem_pos_col_int(pos)>obtem_pos_col_int(poscentral):
+        #  /\    |
+        #  |  ,  |  e está à direita do centro  >> Vai ser a segunda posição da lista para sentido horário
+        #  |    \/
+        return adjMesmaDist[-1] if clockwise else adjMesmaDist[0]
     
+    elif adjMesmaDist[0] == (obtem_pos_col_int(pos)+1,obtem_pos_lin(pos)) and adjMesmaDist[1] == (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)) and obtem_pos_lin(pos)>obtem_pos_lin(poscentral):
+        
+        #  --> , <-- e está abaixo do centro  >> Vai ser a segunda posição da lista para sentido horário
+        return adjMesmaDist[-1] if clockwise else adjMesmaDist[0]
+
+    elif adjMesmaDist[0] == (obtem_pos_col_int(pos),obtem_pos_lin(pos)-1) and adjMesmaDist[1] == (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)):
+        
+        #  /\
+        #  |  ,  <--  (canto inferior direito da òrbita)  >> Vai ser a segunda posição da lista para sentido horário
+        #  |
+        return adjMesmaDist[-1] if clockwise else adjMesmaDist[0]
+        
+    else:
+        return adjMesmaDist[0] if clockwise else adjMesmaDist[-1]
+  
 def roda_tabuleiro(tab):
     """FAZER DOCSTRINGS"""
     tab_new=tab.copy()
     for i in tab.keys():
         #Cada chave é única e corresponde a uma e só uma posição
         #Ou seja, ao copiar os valores para o novo tabuleiro, não deve haver conflitos entre pedras
-        tab[i]=tab_new[obtem_posicao_seguinte(tab, i, False)]
-    return tab_new
+        tab_new[obtem_posicao_seguinte(tab, i, False)]=tab[i]
+    for i in tab_new.keys():
+        #Substituir os valores do tabuleiro temporário no tabuleiro original
+        tab[i]=tab_new[i]
+    return tab
 
 def verifica_linha_pedras(tab, pos, ped, k):
     """FAZER DOCSTRINGS"""
@@ -451,13 +438,19 @@ def verifica_linha_pedras(tab, pos, ped, k):
             elif len(elemSeq)==0:
                 #A lista começa vazia, por isso temos de adicionar o primeiro elemento da lista e começar a avaliação para o segundo
                 elemSeq.append(i[0])
-            elif i[1]==ped:
+            elif i[1]==obtem_pedra(tab, elemSeq[-1]):
                 #Estamos perante uma sequência, ou seja, o valor atualmente lido é igual ao anterior
                 elemSeq.append(i[0])
             else:
                 #O valor não é igual, ou seja, já não existe sequência
                 elemSeq.clear()
                 elemSeq.append(i[0]) #Volta a adicionar o último valor para a próxima verificação funcionar
+
+        if len(elemSeq)>=k and (pos in elemSeq):
+            #Se houver sequência mas acabar o for loop, deve checar aqui se é sequência
+            return True
+        #Se saiu do for loop e não retornou antes é porque não há sequência
+        return False
     
     if verifica_linha_pedras_aux(obtem_linha_vertical(tab, pos), tab, pos, ped, k):
         return True
@@ -476,3 +469,43 @@ def eh_vencedor(tab, ped):
         if verifica_linha_pedras(tab, i, ped, 2*int((list(tab.keys())[-1][0])/2)):
             return True
     return False
+
+def eh_fim_jogo(tab):
+    """FAZER DOCSTRINGS"""
+    return  eh_vencedor(tab, cria_pedra_branca()) or eh_vencedor(tab, cria_pedra_preta())
+
+def escolhe_movimento_manual(tab):
+    """FAZER DOCSTRINGS"""
+    breakTrigger=False
+    while not breakTrigger:
+        try:
+            x = input("Escolha uma posicao livre:")
+            y = str_para_posicao(x)
+        except ValueError:
+            continue
+        else:
+            if eh_posicao(y):        
+                if eh_posicao_valida(y, int((list(tab.keys())[-1][0])/2)): 
+                    #Verificar se a posição inserida é uma posição válida
+                    #A expressão serve para calcular o número de órbitas
+                    if not eh_pedra_jogador(obtem_pedra(tab, y)):  #Verificar se a posição inserida é uma posição livre
+                        breakTrigger=True
+    return y
+
+def escolhe_posicao_auto(tab, ped, lvl):
+    """FAZER DOCSTRINGS"""
+    tabToWork = tab.copy()
+    n=int((list(tab.keys())[-1][0])/2)
+    roda_tabuleiro(tabToWork)
+    if lvl=='facil':
+        for i in ordena_posicoes(tuple(tabToWork.keys()), n):
+            #i corresponde ao valor do tuplo que contém as posições ordenadas de menor>>maior órbita (ordem do tabuleiro)
+            #Na menor órbita é a prioridade
+            for i2 in obtem_posicoes_pedra(tabToWork, ped):
+                #i2 corresponde ao valor do tuplo que contém todas as posições do jogador selecionado
+                if (i in obtem_posicoes_adjacentes(i2, n, True)) and not eh_pedra_jogador(obtem_pedra(tabToWork, i)):
+                    #A posição de menor órbita tem de ser adjacente a uma das peças do jogador selecionado
+                    #e tem de estar livre
+                    return i
+    elif lvl=='normal':
+        return None
