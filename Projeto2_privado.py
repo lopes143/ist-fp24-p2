@@ -476,14 +476,22 @@ def eh_fim_jogo(tab):
 
 def escolhe_movimento_manual(tab):
     """FAZER DOCSTRINGS"""
+    def verifica_posicao(str):
+        #Função auxiliar para verificar se a posição inserida pelo utilizador é válida
+        #Nunca retorna erros
+        if not (type(str[0])==str and str[1:].isdigit()):
+            return False
+        if not (2<=len(str)<=3 and ord(str[0]) in tuple(range(97, 107)) and 1<=str[1:]<=10):
+            return False
+        return True
+    
     breakTrigger=False
     while not breakTrigger:
-        try:
-            x = input("Escolha uma posicao livre:")
-            y = str_para_posicao(x)
-        except ValueError:
+        x = input("Escolha uma posicao livre:")
+        if not verifica_posicao(x):
             continue
         else:
+            y=str_para_posicao(x)
             if eh_posicao(y):        
                 if eh_posicao_valida(y, int((list(tab.keys())[-1][0])/2)): 
                     #Verificar se a posição inserida é uma posição válida
