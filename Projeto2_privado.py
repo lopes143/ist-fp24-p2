@@ -55,7 +55,7 @@ def eh_posicao(arg):
         bool: `True` se for uma posição ou `False` se não for"""
     if type(arg)==tuple and len(arg)==2:
         if type(arg[0])==type(arg[1])==int:
-            if 1<=obtem_pos_col_int(arg)-96<=10 and 1<=obtem_pos_lin(arg)<=10:
+            if 1<=obtem_pos_col_int(arg)<=10 and 1<=obtem_pos_lin(arg)<=10:
                 return True
             else:
                 return False
@@ -98,22 +98,22 @@ def eh_posicao_valida(pos, n):
         boolean: `True` se _pos_ for válida ou `False` se não for"""
     if not (eh_posicao(pos)):
         return False
-    return 0<obtem_pos_col(pos)<=n*2 and 0<obtem_pos_lin(pos)<=n*2 and 2<=n<=5
+    return 0<obtem_pos_col_int(pos)<=n*2 and 0<obtem_pos_lin(pos)<=n*2 and 2<=n<=5
 
 def obtem_posicoes_adjacentes(pos, n, diag):
     """Recebe uma posição e um valor de n-órbitas do tabuleiro e retorna um tuplo com as posições do tabuleiro adjacentes à posição.
-    Recebe também o indicador `ort` qe identifica se são todas as posições adjacentes ou só as ortogonais"""
+    Recebe também o indicador `ort` que identifica se são todas as posições adjacentes ou só as ortogonais"""
     #  8   1   2
     #  7  pos  3
     #  6   5   4 
-    adj=((pos[0],  pos[1]-1),
-         (pos[0]+1,pos[1]-1),
-         (pos[0]+1,pos[1]),
-         (pos[0]+1,pos[1]+1),
-         (pos[0],  pos[1]+1),
-         (pos[0]-1,pos[1]+1),
-         (pos[0]-1,pos[1]),
-         (pos[0]-1,pos[1]-1))  
+    adj=((obtem_pos_col_int(pos),  obtem_pos_lin(pos)-1),
+         (obtem_pos_col_int(pos)+1,obtem_pos_lin(pos)-1),
+         (obtem_pos_col_int(pos)+1,obtem_pos_lin(pos)),
+         (obtem_pos_col_int(pos)+1,obtem_pos_lin(pos)+1),
+         (obtem_pos_col_int(pos),  obtem_pos_lin(pos)+1),
+         (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)+1),
+         (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)),
+         (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)-1))  
     outTupl=()
     if diag==True:
         #Incuir diagonais
@@ -192,7 +192,6 @@ def eh_pedra_jogador(ped):
 def pedra_para_int(ped):
     """FAZER DOCSTRINGS"""
     return ped
-
 #TAD Tabuleiro
 def cria_tabuleiro_vazio(n):
     """FAZER DOCSTRINGS"""
@@ -270,32 +269,95 @@ def obtem_linha_vertical(tab, pos):
             output+=((i,tab[i]),)
     return output
 
-def obtem_linhas_diagonais(tup, pos):
+def obtem_linhas_diagonais(tab, pos):
+    """FAZER DOCSTRINGS"""
     linh, coln = obtem_pos_lin(pos),obtem_pos_col_int(pos)
     diag1 = diag2 = ()
-    while coln>0 and linh>0:
+    while coln>1 and linh>1:
+        #Vai até à primeira posição da diagonal
         coln, linh = coln-1, linh-1
-    while coln<obtem_pos_col_int(pos) and linh<obtem_pos_lin(pos):
-        diag1+= ()
+    while coln<=(obtem_pos_col_int(list(tab.keys())[-1])) and linh<=(obtem_pos_lin(list(tab.keys())[-1])):
+        #Itera até à última posição da diagonal
+        diag1+= (((coln,linh),(tab[(coln, linh)])),)
+        coln, linh = coln+1, linh+1
 
+    linh, coln = obtem_pos_lin(pos),obtem_pos_col_int(pos)
+    while coln>1 and linh<(obtem_pos_lin(list(tab.keys())[-1])):
+        #Vai até à primeira posição da antidiagonal
+        coln, linh = coln-1, linh+1
+    while coln<=(obtem_pos_col_int(list(tab.keys())[-1])) and linh>=1:
+        #Itera até à última posição da antidiagonal
+        diag2+= (((coln,linh),(tab[(coln, linh)])),)
+        coln, linh = coln+1, linh-1
 
-# def obtem_diagonais(tab,pos):
-#     nrows, ncols = obtem_dimensao(tab)
+    return (diag1, diag2)
+
+def obtem_posicoes_pedra(tab, ped):
+    """FAZER DOCSTRINGS"""
+    pedTup=()
+    for i in list(tab.keys()):
+        if tab[i]==ped:
+            pedTup+=(i,)
+    return ordena_posicoes(pedTup, int((list(tab.keys())[-1][0])/2))
+    #A segunda expressão obtém o nº de órbitas a partr da última posição do tabuleiro
+    #Ex: se a útima posição tem coluna 8, então existem 4 órbitas (metade do valor da coluna/linha)
+
+def coloca_pedra(tab, pos, ped):
+    """FAZER DOCSTRINGS"""
+    tab[pos]=ped
+    return tab
+
+def remove_pedra(tab, pos, ped):
+    """FAZER DOCSTRINGS"""
+    tab[pos]=cria_pedra_neutra()
+    return tab
+
+def eh_tabuleiro(tab):
+    if type(tab)==dict:
+        for i in tab.keys():
+            if not eh_posicao(i):
+                return False
+        for i2 in tab.values():
+            if not eh_pedra(i2):
+                return False
+    else:
+        return False
     
-#     r,c = pos_to_coord(tab,pos)
-#     diag1 = ()
-#     while r > 0 and c > 0:
-#         r,c = r-1,c-1
-#     while r < nrows and c < ncols:
-#         diag1 += (coord_to_pos(tab,r,c),)
-#         r,c = r+1,c+1
+    #Se chegou aqui é pq o tabuleiro é válido
+    return True
 
-#     r,c = pos_to_coord(tab,pos)
-#     diag2 = ()
-#     while r < nrows-1 and c > 0:
-#         r,c = r+1,c-1
-#     while r >= 0 and c < ncols:
-#         diag2 += (coord_to_pos(tab,r,c),)
-#         r,c = r-1,c+1
+def tabuleiro_para_str(tab):
+    currentLin=1
+    linCount=1
+    colCount=1
+    output=[" ",]
+    outputLine=""
+    #Construir o cabeçalho com as letras-colunas do tabuleiro
+    #O número de colunas é o comprimento de uma linha
+    for i in range(len(obtem_linha_horizontal(tab, (1, 1)))):
+        output.append(f"   {chr(i+97)}")
+    output.append("\n")
+    #Realizar para todas as linhas
+    for i in obtem_linha_vertical(tab, (1, 1)):
+        output.append(f"{currentLin:02d} ")
+        for i2 in obtem_linha_horizontal(tab, (1, currentLin)):
+            output.append(f"[{pedra_para_str(i2[1])}]")
+            output.append("-")
+        output.pop() #Remove o último "-"
+        output.append("\n")
         
-#     return(diag1,diag2)
+        if currentLin<len(obtem_linha_horizontal(tab, (1, 1))):
+        #O valor da linha tem de ser menor que o valor da última linha
+        #Porque na última linha nao realiza a adição dos traços verticais
+            output.append(" ") #O primeiro espaço dos traços verticais
+            for i2 in obtem_linha_horizontal(tab, (1, currentLin)):
+                output.append("   |")
+            output.append("\n")
+        currentLin+=1
+
+    output.pop() #Remove o último "\n"
+    for i in output:
+        #Colapsar todos os elementos da lista numa única string
+        outputLine+=str(i)
+    
+    return outputLine
