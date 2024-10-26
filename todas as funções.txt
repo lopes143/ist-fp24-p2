@@ -37,30 +37,30 @@ TAD tabuleiro (4,0 v)
   # cria_copia_tabuleiro
   
   # obtem_numero_orbitas
-  - obtem_pedra
-  - obtem_linha_horizontal
-  - obtem_linha_vertical
-  - obtem_linhas_diagonais
-  - obtem_posicoes_pedra
+  # obtem_pedra
+  # obtem_linha_horizontal
+  # obtem_linha_vertical
+  # obtem_linhas_diagonais
+  # obtem_posicoes_pedra
   
-  - coloca_pedra
-  - remove_pedra
+  # coloca_pedra
+  # remove_pedra
   
-  - eh_tabuleiro
+  # eh_tabuleiro
   
-  - tabuleiros_iguais
+  # tabuleiros_iguais
   
-  - tabuleiro_para_str
+  # tabuleiro_para_str
   
-  - move_pedra
-  - obtem_posicao_seguinte
-  - roda_tabuleiro
-  - verifica_linha_pedras
+  # move_pedra
+  # obtem_posicao_seguinte
+  # roda_tabuleiro
+  # verifica_linha_pedras
   
 Funções adicionais
-  - eh_vencedor (0,5 v)
-  - eh_fim_jogo (0,5 v)
-  - escolhe_movimento_manual (1,0 v)
+  # eh_vencedor (0,5 v)
+  # eh_fim_jogo (0,5 v)
+  # escolhe_movimento_manual (1,0 v)
   - escolhe_movimento_auto (1,5 v)
   - orbito (1,5 v)
   
