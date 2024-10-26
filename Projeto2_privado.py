@@ -1,11 +1,5 @@
 # This is the Python script for your project
 
-# def obtem_dimensao(n):
-#     """
-#     FAZER DOCSTRINGS
-#     """
-#     return (chr(96+n*2), n*2)
-
 #TAD posicao
 def cria_posicao(col, lin):
     """Recebe um caracter e um inteiro correspondentes à coluna e linha da posição e devolve a posição correspondente formatada.
@@ -148,7 +142,7 @@ def ordena_posicoes(tup, n):
     return outTup
 
 #TAD Pedra
-#A representação da pedra é um tuplo com uma string: X para preta, O para branca ou ' ' para neutra
+#A representação da pedra é um inteiro: 1 para pedra preta, -1 para pedra branca e 0 para pedra neutra
 def cria_pedra_branca():
     """FAZER DOCSTRINGS"""
     return -1
@@ -163,7 +157,7 @@ def cria_pedra_neutra():
 
 def eh_pedra(arg):
     """FAZER DOCSTRINGS"""
-    return type(arg)==int and arg in (cria_pedra_branca(), cria_pedra_preta(), cria_pedra_neutra())
+    return arg in (cria_pedra_branca(), cria_pedra_preta(), cria_pedra_neutra())
 
 def eh_pedra_branca(ped):
     """FAZER DOCSTRINGS"""
@@ -237,12 +231,11 @@ def cria_copia_tabuleiro(tab):
 
 def obtem_numero_orbitas(tab):
     """FAZER DOCSTRINGS"""
-    for i in range(2, 6):
-        if cria_posicao(chr(i*2+96), i*2)==list(tab.keys())[-1]:
-            #O cria_posição devolve a posição com maiores coordenadas (última coluna e última linha)
-            #Para cada número de órbitas válido (2<=n<=5)
-            #Se a posição for igual à última chave do tabuleiro, então temos o número de órbitas certo
-            return i
+    return int(obtem_pos_col_int(list(tab.keys())[-1])/2)
+        #A ultima posição do tabuleiro é a que tem o maior valor de coluna e linha
+        #E como o tabuleiro é quadradado, o valores da coluna e linha são iguais
+        #Por isso usa-se qualquer um deles (usei a coluna) e divide-se por 2 (porque cada óbita tem 2 colunas/linhas)
+
         
 def obtem_pedra(tab, pos):
     """FAZER DOCSTRINGS"""
@@ -277,16 +270,16 @@ def obtem_linhas_diagonais(tab, pos):
     while coln>1 and linh>1:
         #Vai até à primeira posição da diagonal
         coln, linh = coln-1, linh-1
-    while coln<=(obtem_pos_col_int(list(tab.keys())[-1])) and linh<=(obtem_pos_lin(list(tab.keys())[-1])):
+    while coln<=(obtem_numero_orbitas(tab)*2) and linh<=(obtem_numero_orbitas(tab)*2):
         #Itera até à última posição da diagonal
         diag1+= (((coln,linh),(tab[(coln, linh)])),)
         coln, linh = coln+1, linh+1
 
     linh, coln = obtem_pos_lin(pos),obtem_pos_col_int(pos)
-    while coln>1 and linh<(obtem_pos_lin(list(tab.keys())[-1])):
+    while coln>1 and linh<(obtem_numero_orbitas(tab)*2):
         #Vai até à primeira posição da antidiagonal
         coln, linh = coln-1, linh+1
-    while coln<=(obtem_pos_col_int(list(tab.keys())[-1])) and linh>=1:
+    while coln<=(obtem_numero_orbitas(tab)*2) and linh>=1:
         #Itera até à última posição da antidiagonal
         diag2+= (((coln,linh),(tab[(coln, linh)])),)
         coln, linh = coln+1, linh-1
@@ -299,9 +292,7 @@ def obtem_posicoes_pedra(tab, ped):
     for i in list(tab.keys()):
         if tab[i]==ped:
             pedTup+=(i,)
-    return ordena_posicoes(pedTup, int((list(tab.keys())[-1][0])/2))
-    #A segunda expressão obtém o nº de órbitas a partr da última posição do tabuleiro
-    #Ex: se a útima posição tem coluna 8, então existem 4 órbitas (metade do valor da coluna/linha)
+    return ordena_posicoes(pedTup, obtem_numero_orbitas(tab))
 
 def coloca_pedra(tab, pos, ped):
     """FAZER DOCSTRINGS"""
@@ -382,8 +373,8 @@ def obtem_posicao_seguinte(tab, pos, clockwise):
     def dist(pos, posc):
         return max(abs(obtem_pos_col_int(pos)-posc[0]), abs(obtem_pos_lin(pos)-posc[1]))
     posOrbital=[]
-    poscentral = ((1+2*int((list(tab.keys())[-1][0])/2))/2, (1+2*int((list(tab.keys())[-1][0])/2))/2)
-    adj=obtem_posicoes_adjacentes(pos, int(list(tab.keys())[-1][0])/2,  False)
+    poscentral = ((1+2*obtem_numero_orbitas(tab))/2, (1+2*obtem_numero_orbitas(tab))/2)
+    adj=obtem_posicoes_adjacentes(pos, obtem_numero_orbitas(tab),  False)
     #[Acima, direita, abaixo, esquerda]
     adjMesmaDist=()
     
@@ -466,7 +457,7 @@ def verifica_linha_pedras(tab, pos, ped, k):
 def eh_vencedor(tab, ped):
     """FAZER DOCSTRINGS"""
     for i in obtem_posicoes_pedra(tab, ped):
-        if verifica_linha_pedras(tab, i, ped, 2*int((list(tab.keys())[-1][0])/2)):
+        if verifica_linha_pedras(tab, i, ped, 2*obtem_numero_orbitas(tab)):
             return True
     return False
 
@@ -493,27 +484,96 @@ def escolhe_movimento_manual(tab):
         else:
             y=str_para_posicao(x)
             if eh_posicao(y):        
-                if eh_posicao_valida(y, int((list(tab.keys())[-1][0])/2)): 
+                if eh_posicao_valida(y, obtem_numero_orbitas(tab)): 
                     #Verificar se a posição inserida é uma posição válida
                     #A expressão serve para calcular o número de órbitas
                     if not eh_pedra_jogador(obtem_pedra(tab, y)):  #Verificar se a posição inserida é uma posição livre
                         breakTrigger=True
     return y
 
-def escolhe_posicao_auto(tab, ped, lvl):
+def escolhe_movimento_auto(tab, ped, lvl):
     """FAZER DOCSTRINGS"""
-    tabToWork = tab.copy()
-    n=int((list(tab.keys())[-1][0])/2)
-    roda_tabuleiro(tabToWork)
+    n=obtem_numero_orbitas(tab)
+    k=2*n
+
     if lvl=='facil':
-        for i in ordena_posicoes(tuple(tabToWork.keys()), n):
+        tabOneRotation = roda_tabuleiro(tab.copy())
+        for i in ordena_posicoes(tuple(tabOneRotation.keys()), n):
             #i corresponde ao valor do tuplo que contém as posições ordenadas de menor>>maior órbita (ordem do tabuleiro)
             #Na menor órbita é a prioridade
-            for i2 in obtem_posicoes_pedra(tabToWork, ped):
+            for i2 in obtem_posicoes_pedra(tabOneRotation, ped):
                 #i2 corresponde ao valor do tuplo que contém todas as posições do jogador selecionado
-                if (i in obtem_posicoes_adjacentes(i2, n, True)) and not eh_pedra_jogador(obtem_pedra(tabToWork, i)):
+                if (i in obtem_posicoes_adjacentes(i2, n, True)) and not eh_pedra_jogador(obtem_pedra(tabOneRotation, i)):
                     #A posição de menor órbita tem de ser adjacente a uma das peças do jogador selecionado
                     #e tem de estar livre
-                    return i
+                    #O roda_tabuleiro obtem a posição seguinte no sentido anti-horário
+                    #Para voltar a posição anterior, é só rodar no sentido horário
+                    return obtem_posicao_seguinte(tabOneRotation, i, True)
+
+        #se o programa chegou aqui é porque não arranjou nenhuma posição adjacente para jogar
+        #ou seja, tem de jogar na posição livre mais perto do centro
+        for j in ordena_posicoes(tuple(tab.keys()), n):
+            if not eh_pedra_jogador(tab, j):
+                return j
+            
+
     elif lvl=='normal':
-        return None
+        tabOneRotation = roda_tabuleiro(tab.copy())
+        livres = obtem_posicoes_pedra(tabOneRotation, cria_pedra_neutra())
+        for l in range(k,0,-1):
+            #Começa pelo maior valor de k e vai diminuindo se não encontrar nenhuma posição
+            for pos1 in livres:
+                tab1 = coloca_pedra(tabOneRotation.copy(),pos1,ped)
+                if verifica_linha_pedras(tab1,pos1,ped,l):
+                    #Se a pedra a colocar cria uma linha vencedora, então temos de a colocar no tabuleiro original
+                    #para isso é obter a posição seguinte no sentido contrário à rotação (neste caso, sentido horário)
+                    return obtem_posicao_seguinte(tabOneRotation, pos1, True)
+                
+            #Se não encontrou nenhuma posição onde ganhe à 1ª jogada, então tem de impedir o adversário
+            tabTwoRotation = roda_tabuleiro(tabOneRotation.copy())
+            livres2 = obtem_posicoes_pedra(tabTwoRotation, cria_pedra_neutra())
+            for pos2 in livres2:
+                tab2 = coloca_pedra(tabTwoRotation.copy(),pos2,-ped)
+                #O "-ped" obtém a pedra do adversário
+                if verifica_linha_pedras(tab2,pos2,-ped,l):
+                    #Se a pedra do adversário faz linha após 2 rotações, então jogamos nessa posição no tab. original agora
+                    #Para isso, temos de obter a posição seguinte 2 veses no sentido contrário à rotação (sentido horário)
+                    return obtem_posicao_seguinte(tabTwoRotation, obtem_posicao_seguinte(tabTwoRotation, pos2, True), True)
+                
+def orbito(n, modo, jog):
+    """FAZER DOCSTRINGS"""
+    if not (n in list(range(2,6)) and modo in ('facil', 'normal', '2jogadores') and jog in ('O', 'X')):
+        raise ValueError('orbito: argumentos invalidos')
+    print(f"Bem-vindo ao ORBITO-{n}.")
+    if modo=='facil':
+        print("Jogo contra o computador (facil).")
+    elif modo=='normal':
+        print("Jogo contra o computador (normal).")
+    elif modo=='2jogadores':
+        print("Jogo para dois jogadores.")
+    print(f"O jogador joga com {jog}.")
+    playerToPlay="me" if jog=='X' else "pc" #Começa sempre o jogador com as pedras pretas
+    myPieces=cria_pedra_preta() if jog=='X' else cria_pedra_branca()
+    pcPieces=cria_pedra_branca() if jog=='X' else cria_pedra_preta()
+    tab = cria_tabuleiro_vazio(n)
+
+    while not eh_fim_jogo(tab):
+        print(tabuleiro_para_str(tab))
+        if playerToPlay=="me":
+            posToAdd=escolhe_movimento_manual(tab)
+            coloca_pedra(tab, posToAdd, myPieces)
+            playerToPlay="pc" #Eu já joguei, agora o próximo é o computador
+            #Verificar se o jogador ganhou com esta jogada
+            print(tabuleiro_para_str(tab))
+            if verifica_linha_pedras(tab,posToAdd, myPieces, 2*n): #Se for true, eu ganhei
+                print("VITORIA")
+                return myPieces
+        elif playerToPlay=="pc":
+            posToAdd=escolhe_movimento_auto(tab, pcPieces, modo)
+            coloca_pedra(tab, posToAdd, pcPieces)
+            playerToPlay="me" #O computador jogou, por isso sou eu
+            print(tabuleiro_para_str(tab))
+            #Verificar se o pc ganhou com esta jogada
+            if verifica_linha_pedras(tab, posToAdd, pcPieces, 2*n): #Se for true, o computador ganhou
+                print("DERROTA")
+                return pcPieces
