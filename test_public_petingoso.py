@@ -63,21 +63,21 @@ class TestCustom:
 
     def test_13(self):
         # depende implementacao
-        posicao = (0,0)
+        posicao = (1,1)
         assert fp.posicao_para_str(posicao) == "a1"
 
     def test_14(self):
         # depende implementacao
-        posicao = (9,9)
+        posicao = (10,10)
         assert fp.posicao_para_str(posicao) == "j10"
 
     def test_15(self):
         # depende implementacao
-        assert fp.str_para_posicao("b2") == (1,1)
+        assert fp.str_para_posicao("b2") == (2,2)
 
     def test_16(self):
         # depende implementacao
-        assert fp.str_para_posicao("j10") == (9,9)
+        assert fp.str_para_posicao("j10") == (10,10)
 
     def test_17(self):
         posicao = fp.cria_posicao("b",2)

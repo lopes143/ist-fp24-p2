@@ -513,7 +513,7 @@ def escolhe_movimento_auto(tab, ped, lvl):
         #se o programa chegou aqui é porque não arranjou nenhuma posição adjacente para jogar
         #ou seja, tem de jogar na posição livre mais perto do centro
         for j in ordena_posicoes(tuple(tab.keys()), n):
-            if not eh_pedra_jogador(tab, j):
+            if not eh_pedra_jogador(obtem_pedra(tab, j)):
                 return j
             
 
@@ -547,33 +547,37 @@ def orbito(n, modo, jog):
     print(f"Bem-vindo ao ORBITO-{n}.")
     if modo=='facil':
         print("Jogo contra o computador (facil).")
+        print(f"O jogador joga com {jog}.")
     elif modo=='normal':
         print("Jogo contra o computador (normal).")
-    elif modo=='2jogadores':
+        print(f"O jogador joga com {jog}.")
+    else:
         print("Jogo para dois jogadores.")
-    print(f"O jogador joga com {jog}.")
+    
     playerToPlay="me" if jog=='X' else "pc" #Começa sempre o jogador com as pedras pretas
     myPieces=cria_pedra_preta() if jog=='X' else cria_pedra_branca()
     pcPieces=cria_pedra_branca() if jog=='X' else cria_pedra_preta()
     tab = cria_tabuleiro_vazio(n)
-
+    print(tabuleiro_para_str(tab))
+    #Para o modo de 2 jogadores, o jogador1 é o myPieces e o jogador2 é o pcPieces
     while not eh_fim_jogo(tab):
-        print(tabuleiro_para_str(tab))
         if playerToPlay=="me":
+            print("Turno do jogador.") if modo in ('facil', 'normal') else print(f"Turno do jogador {pedra_para_str(myPieces)}.")
             posToAdd=escolhe_movimento_manual(tab)
             coloca_pedra(tab, posToAdd, myPieces)
-            playerToPlay="pc" #Eu já joguei, agora o próximo é o computador
-            #Verificar se o jogador ganhou com esta jogada
+            playerToPlay="pc" #Eu já joguei/jogador1 jogou, agora o próximo é o computador/jogador2
+            #Verificar se o eu/jogador1 ganhou com esta jogada
             print(tabuleiro_para_str(tab))
-            if verifica_linha_pedras(tab,posToAdd, myPieces, 2*n): #Se for true, eu ganhei
-                print("VITORIA")
+            if verifica_linha_pedras(tab,posToAdd, myPieces, 2*n): #Se for true, eu ganhei/jogador1 ganhou
+                print("VITORIA") if modo in ('facil', 'normal') else print(f"VITORIA DO JOGADOR {pedra_para_str(myPieces)}.")
                 return myPieces
         elif playerToPlay=="pc":
-            posToAdd=escolhe_movimento_auto(tab, pcPieces, modo)
+            print(f"Turno do jogador {pedra_para_str(pcPieces)}.") if modo=='2jogadores' else None
+            posToAdd=(escolhe_movimento_auto(tab, pcPieces, modo) if modo in ('facil', 'normal') else escolhe_movimento_manual(tab))
             coloca_pedra(tab, posToAdd, pcPieces)
-            playerToPlay="me" #O computador jogou, por isso sou eu
+            playerToPlay="me" #O computador/jogador2 jogou, por isso sou eu
             print(tabuleiro_para_str(tab))
-            #Verificar se o pc ganhou com esta jogada
-            if verifica_linha_pedras(tab, posToAdd, pcPieces, 2*n): #Se for true, o computador ganhou
-                print("DERROTA")
+            #Verificar se o pc/jogador2 ganhou com esta jogada
+            if verifica_linha_pedras(tab, posToAdd, pcPieces, 2*n): #Se for true, o computador/jogador1 ganhou
+                print("DERROTA") if modo in ('facil', 'normal') else print(f"VITORIA DO JOGADOR {pedra_para_str(pcPieces)}.")
                 return pcPieces
