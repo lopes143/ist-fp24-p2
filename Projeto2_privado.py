@@ -2,13 +2,13 @@
 
 #TAD posicao
 def cria_posicao(col, lin):
-    """Recebe um caracter e um inteiro correspondentes à coluna e linha da posição e devolve a posição correspondente formatada.
+    """Recebe um caracter e um inteiro, correspondentes à coluna e linha da posição e devolve a posição correspondente formatada.
     O construtor verifica a validade dos argumentos e gera uma exceção _ValueError_ se não o forem.
     Parameters:
         col (str): Letra da coluna
         lin (int): Número da coluna
     Returns:
-        position: A representação da posição é um tuplo (coluna, linha), em  que a letra é convertida para um número"""
+        position: A representação da posição é um tuplo (coluna, linha), em que a letra é convertida para um número"""
     #A posição é caracterizada como um tuplo: é imutável e hashable
     if not (type(col)==str and type(lin)==int):
         raise ValueError('cria_posicao: argumentos invalidos')
@@ -126,7 +126,7 @@ def obtem_posicoes_adjacentes(pos, n, diag):
     return outTupl
 
 def ordena_posicoes(tup, n):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     outTup=()
     #Usa distância de Chebyshev, mas vai ter números com vírgula -> flutuantes
     pos_central = ((1+2*n)/2, (1+2*n)/2)
@@ -144,35 +144,35 @@ def ordena_posicoes(tup, n):
 #TAD Pedra
 #A representação da pedra é um inteiro: 1 para pedra preta, -1 para pedra branca e 0 para pedra neutra
 def cria_pedra_branca():
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return -1
 
 def cria_pedra_preta():
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return 1
 
 def cria_pedra_neutra():
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return 0
 
 def eh_pedra(arg):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return arg in (cria_pedra_branca(), cria_pedra_preta(), cria_pedra_neutra())
 
 def eh_pedra_branca(ped):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return ped==cria_pedra_branca()
 
 def eh_pedra_preta(ped):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return ped==cria_pedra_preta()
 
 def pedras_iguais(ped1, ped2):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return eh_pedra(ped1) and eh_pedra(ped2) and ped1==ped2
 
 def pedra_para_str(ped):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     if ped==cria_pedra_branca():
         return 'O'
     elif ped==cria_pedra_preta():
@@ -181,15 +181,15 @@ def pedra_para_str(ped):
         return ' '
     
 def eh_pedra_jogador(ped):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return ped!=cria_pedra_neutra()
 
 def pedra_para_int(ped):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return ped
 #TAD Tabuleiro
 def cria_tabuleiro_vazio(n):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     if type(n)!=int:
         raise ValueError('cria_tabuleiro_vazio: argumento invalido')
     if not (2<=n<=5):
@@ -203,7 +203,7 @@ def cria_tabuleiro_vazio(n):
     return tab
 
 def cria_tabuleiro(n, t_preto, t_branco):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     if not (type(n) == int and type(t_preto) == tuple and type(t_branco) == tuple):
         raise ValueError('cria_tabuleiro: argumentos invalidos')
     if not (2<=n<=5):
@@ -226,11 +226,11 @@ def cria_tabuleiro(n, t_preto, t_branco):
     return tab
 
 def cria_copia_tabuleiro(tab):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return tab.copy()
 
 def obtem_numero_orbitas(tab):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return int(obtem_pos_col_int(list(tab.keys())[-1])/2)
         #A ultima posição do tabuleiro é a que tem o maior valor de coluna e linha
         #E como o tabuleiro é quadradado, o valores da coluna e linha são iguais
@@ -238,13 +238,13 @@ def obtem_numero_orbitas(tab):
 
         
 def obtem_pedra(tab, pos):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     #O tabuleiro já tem todas as posições possíveis
     #Por isso é só retornar esse valor, mesmo que seja vazio (pedra neutra)
     return tab[pos]
 
 def obtem_linha_horizontal(tab, pos):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     output=()
     for i in tab.keys():
         if obtem_pos_lin(i)==obtem_pos_lin(pos):
@@ -254,7 +254,7 @@ def obtem_linha_horizontal(tab, pos):
     return output
 
 def obtem_linha_vertical(tab, pos):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     output=()
     for i in tab.keys():
         if obtem_pos_col_int(i)==obtem_pos_col_int(pos):
@@ -264,7 +264,7 @@ def obtem_linha_vertical(tab, pos):
     return output
 
 def obtem_linhas_diagonais(tab, pos):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     linh, coln = obtem_pos_lin(pos),obtem_pos_col_int(pos)
     diag1 = diag2 = ()
     while coln>1 and linh>1:
@@ -287,7 +287,7 @@ def obtem_linhas_diagonais(tab, pos):
     return diag1, diag2
 
 def obtem_posicoes_pedra(tab, ped):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     pedTup=()
     for i in list(tab.keys()):
         if tab[i]==ped:
@@ -295,17 +295,17 @@ def obtem_posicoes_pedra(tab, ped):
     return ordena_posicoes(pedTup, obtem_numero_orbitas(tab))
 
 def coloca_pedra(tab, pos, ped):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     tab[pos]=ped
     return tab
 
 def remove_pedra(tab, pos):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     tab[pos]=cria_pedra_neutra()
     return tab
 
 def eh_tabuleiro(tab):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     if type(tab)==dict:
         for i in tab.keys():
             if not eh_posicao(i):
@@ -320,11 +320,11 @@ def eh_tabuleiro(tab):
     return True
 
 def tabuleiros_iguais(tab1, tab2):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return eh_tabuleiro(tab1) and eh_tabuleiro(tab2) and tab1==tab2
 
 def tabuleiro_para_str(tab):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     current_lin=1
     output=[" ",]
     output_line=""
@@ -359,7 +359,7 @@ def tabuleiro_para_str(tab):
     return output_line
 
 def move_pedra(tab, pos_init, pos_aft):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     #O valor da nova posição é o valor da posição antiga
     #A posição antiga passa a ficar desocupada, ou seja, é uma pedra neutra
     tab[pos_aft]=obtem_pedra(tab, pos_init)
@@ -367,7 +367,7 @@ def move_pedra(tab, pos_init, pos_aft):
     return tab
 
 def obtem_posicao_seguinte(tab, pos, clockwise):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     def dist(pos1, posc):
         return max(abs(obtem_pos_col_int(pos1) - posc[0]), abs(obtem_pos_lin(pos1) - posc[1]))
 
@@ -405,7 +405,7 @@ def obtem_posicao_seguinte(tab, pos, clockwise):
         return adj_mesma_dist[0] if clockwise else adj_mesma_dist[-1]
   
 def roda_tabuleiro(tab):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     tab_new=tab.copy()
     for i in tab.keys():
         #Cada chave é única e corresponde a uma e só uma posição
@@ -417,7 +417,7 @@ def roda_tabuleiro(tab):
     return tab
 
 def verifica_linha_pedras(tab, pos, ped, k):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     def verifica_linha_pedras_aux(elem, tab1, pos1, ped1, k1):
         elem_seq=[] #Lista para guardar a sequência detetada temporariamente
         for i in elem:
@@ -453,18 +453,18 @@ def verifica_linha_pedras(tab, pos, ped, k):
         return False
     
 def eh_vencedor(tab, ped):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     for i in obtem_posicoes_pedra(tab, ped):
         if verifica_linha_pedras(tab, i, ped, 2*obtem_numero_orbitas(tab)):
             return True
     return False
 
 def eh_fim_jogo(tab):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     return  eh_vencedor(tab, cria_pedra_branca()) or eh_vencedor(tab, cria_pedra_preta())
 
 def escolhe_movimento_manual(tab):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     def verifica_posicao(expr):
         #Função auxiliar para verificar se a posição inserida pelo utilizador é válida
         #Nunca retorna erros
@@ -473,7 +473,7 @@ def escolhe_movimento_manual(tab):
         if not (2 <= len(expr) <= 3 and ord(expr[0]) in tuple(range(97, 107)) and 1 <= expr[1:] <= 10):
             return False
         return True
-    
+    y=None
     break_trigger=False
     while not break_trigger:
         x = input("Escolha uma posicao livre:")
@@ -490,7 +490,7 @@ def escolhe_movimento_manual(tab):
     return y
 
 def escolhe_movimento_auto(tab, ped, lvl):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     n=obtem_numero_orbitas(tab)
     k=2*n
 
@@ -504,7 +504,7 @@ def escolhe_movimento_auto(tab, ped, lvl):
                 if (i in obtem_posicoes_adjacentes(i2, n, True)) and not eh_pedra_jogador(obtem_pedra(tab_one_rotation, i)):
                     #A posição de menor órbita tem de ser adjacente a uma das peças do jogador selecionado
                     #e tem de estar livre
-                    #O roda_tabuleiro obtem a posição seguinte no sentido anti-horário
+                    #O roda_tabuleiro obtém a posição seguinte no sentido anti-horário
                     #Para voltar a posição anterior, é só rodar no sentido horário
                     return obtem_posicao_seguinte(tab_one_rotation, i, True)
 
@@ -539,7 +539,7 @@ def escolhe_movimento_auto(tab, ped, lvl):
                     return obtem_posicao_seguinte(tab_two_rotation, obtem_posicao_seguinte(tab_two_rotation, pos2, True), True)
                 
 def orbito(n, modo, jog):
-    """FAZER DOCSTRINGS"""
+    """TODO"""
     if not (n in list(range(2,6)) and modo in ('facil', 'normal', '2jogadores') and jog in ('O', 'X')):
         raise ValueError('orbito: argumentos invalidos')
     print(f"Bem-vindo ao ORBITO-{n}.")
