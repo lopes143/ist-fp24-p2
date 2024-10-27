@@ -14,7 +14,7 @@ def cria_posicao(col, lin):
         raise ValueError('cria_posicao: argumentos invalidos')
     if not (len(col)==1 and ord(col) in tuple(range(97, 107)) and 1<=lin<=10):
         raise ValueError('cria_posicao: argumentos invalidos')
-    return (ord(col)-96, lin)
+    return ord(col)-96, lin
 
 def obtem_pos_col(pos):
     """Recebe uma posição e devolve a respetiva letra da coluna.
@@ -44,7 +44,7 @@ def obtem_pos_lin(pos):
 def eh_posicao(arg):
     """Verifica se o argumento é um TAD posição, retornando `True` se for ou `False` se não.
     Parameters:
-        pos (position): Posição
+        arg (position): Posição
     Returns:
         bool: `True` se for uma posição ou `False` se não for"""
     if type(arg)==tuple and len(arg)==2:
@@ -110,13 +110,13 @@ def obtem_posicoes_adjacentes(pos, n, diag):
          (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)),
          (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)-1))  
     outTupl=()
-    if diag==True:
+    if diag:
         #Incuir diagonais
         for i in adj:
             if eh_posicao(i):
                 if eh_posicao_valida(i, n):
                     outTupl += (i, )
-    elif diag==False:
+    elif not diag:
         #Só ortogonais
         #Como as diagonais no tuplo acima estão alternadas e os respetivos índices são pares, pode ser filtrado por uma verificação se o índice é par ou não
         for i in range(0, len(adj)):
@@ -129,13 +129,13 @@ def ordena_posicoes(tup, n):
     """FAZER DOCSTRINGS"""
     outTup=()
     #Usa distância de Chebyshev, mas vai ter números com vírgula -> flutuantes
-    poscentral = ((1+2*n)/2, (1+2*n)/2)
+    pos_central = ((1+2*n)/2, (1+2*n)/2)
     for dist in [x/10 for x in range(5, 5+10*n, 10)]: #Distâncias: 0.5, 1.5, 2.5, 3.5, 4.5
         #dist corresponde à distância a ser verificada, começando pela mais pequena até à maior possível
         #este método vai já deixar as posições ordenadas por distância, depois por ordem de posição
         for linh in range(1, n*2+1): #Linhas
             for coln in range(1, n*2+1): #Colunas: no formato int
-                if max(abs(coln-poscentral[0]), abs(linh-poscentral[1]))==dist and cria_posicao(chr(coln+96), linh) in tup:
+                if max(abs(coln - pos_central[0]), abs(linh - pos_central[1]))==dist and cria_posicao(chr(coln + 96), linh) in tup:
                     #O coln e linh vai passar por todas as posições do tabuleiro
                     #Se houver uma posição que tenha a posição a verificar, e que esteja no tuplo, é para adicionar ao tuplo de saída
                     outTup += (cria_posicao(chr(coln+96),linh),)
@@ -202,14 +202,14 @@ def cria_tabuleiro_vazio(n):
             tab[cria_posicao(chr(coln+96), linh)]=cria_pedra_neutra()
     return tab
 
-def cria_tabuleiro(n, tPreto, tBranco):
+def cria_tabuleiro(n, t_preto, t_branco):
     """FAZER DOCSTRINGS"""
-    if not (type(n)==int and type(tPreto)==tuple and type(tBranco)==tuple):
+    if not (type(n) == int and type(t_preto) == tuple and type(t_branco) == tuple):
         raise ValueError('cria_tabuleiro: argumentos invalidos')
     if not (2<=n<=5):
         raise ValueError('cria_tabuleiro: argumentos invalidos')
     tab = cria_tabuleiro_vazio(n)
-    for i in tPreto:
+    for i in t_preto:
         if obtem_pedra(tab, i)==cria_pedra_neutra():
             tab[i]=cria_pedra_preta()
         else:
@@ -217,7 +217,7 @@ def cria_tabuleiro(n, tPreto, tBranco):
             #Supostamente não deveria dar erro aqui, visto que o tabuleiro vem vazio,
             #mas pelo sim pelo não tá cá
             raise ValueError('cria_tabuleiro: argumentos invalidos')
-    for i2 in tBranco:
+    for i2 in t_branco:
         if obtem_pedra(tab, i2)==cria_pedra_neutra():
             tab[i2]=cria_pedra_branca()
         else:
@@ -284,7 +284,7 @@ def obtem_linhas_diagonais(tab, pos):
         diag2+= (((coln,linh),(tab[(coln, linh)])),)
         coln, linh = coln+1, linh-1
 
-    return (diag1, diag2)
+    return diag1, diag2
 
 def obtem_posicoes_pedra(tab, ped):
     """FAZER DOCSTRINGS"""
@@ -325,40 +325,38 @@ def tabuleiros_iguais(tab1, tab2):
 
 def tabuleiro_para_str(tab):
     """FAZER DOCSTRINGS"""
-    currentLin=1
-    linCount=1
-    colCount=1
+    current_lin=1
     output=[" ",]
-    outputLine=""
+    output_line=""
     #Construir o cabeçalho com as letras-colunas do tabuleiro
     #O número de colunas é o comprimento de uma linha
     for i in range(len(obtem_linha_horizontal(tab, (1, 1)))):
         output.append(f"   {chr(i+97)}")
     output.append("\n")
     #Realizar para todas as linhas
-    for i in obtem_linha_vertical(tab, (1, 1)):
-        output.append(f"{currentLin:02d} ")
-        for i2 in obtem_linha_horizontal(tab, (1, currentLin)):
+    for _ in obtem_linha_vertical(tab, (1, 1)):
+        output.append(f"{current_lin:02d} ")
+        for i2 in obtem_linha_horizontal(tab, (1, current_lin)):
             output.append(f"[{pedra_para_str(i2[1])}]")
             output.append("-")
         output.pop() #Remove o último "-"
         output.append("\n")
         
-        if currentLin<len(obtem_linha_horizontal(tab, (1, 1))):
+        if current_lin<len(obtem_linha_horizontal(tab, (1, 1))):
         #O valor da linha tem de ser menor que o valor da última linha
         #Porque na última linha nao realiza a adição dos traços verticais
             output.append(" ") #O primeiro espaço dos traços verticais
-            for i2 in obtem_linha_horizontal(tab, (1, currentLin)):
+            for _ in obtem_linha_horizontal(tab, (1, current_lin)):
                 output.append("   |")
             output.append("\n")
-        currentLin+=1
+        current_lin+=1
 
     output.pop() #Remove o último "\n"
     for i in output:
         #Colapsar todos os elementos da lista numa única string
-        outputLine+=str(i)
+        output_line+=str(i)
     
-    return outputLine
+    return output_line
 
 def move_pedra(tab, pos_init, pos_aft):
     """FAZER DOCSTRINGS"""
@@ -370,41 +368,41 @@ def move_pedra(tab, pos_init, pos_aft):
 
 def obtem_posicao_seguinte(tab, pos, clockwise):
     """FAZER DOCSTRINGS"""
-    def dist(pos, posc):
-        return max(abs(obtem_pos_col_int(pos)-posc[0]), abs(obtem_pos_lin(pos)-posc[1]))
-    posOrbital=[]
-    poscentral = ((1+2*obtem_numero_orbitas(tab))/2, (1+2*obtem_numero_orbitas(tab))/2)
+    def dist(pos1, posc):
+        return max(abs(obtem_pos_col_int(pos1) - posc[0]), abs(obtem_pos_lin(pos1) - posc[1]))
+
+    pos_central = ((1 + 2 * obtem_numero_orbitas(tab)) / 2, (1 + 2 * obtem_numero_orbitas(tab)) / 2)
     adj=obtem_posicoes_adjacentes(pos, obtem_numero_orbitas(tab),  False)
     #[Acima, direita, abaixo, esquerda]
-    adjMesmaDist=()
+    adj_mesma_dist=()
     
     for i in adj:
-        if dist(i, poscentral)==dist(pos, poscentral):
+        if dist(i, pos_central)==dist(pos, pos_central):
             #A nova posição tem que ter a mesma distância ao centro que a posição incicial
-            adjMesmaDist+=(i,)
+            adj_mesma_dist+=(i,)
             #(direita, esquerda) ou (cima, baixo) ou (baixo, esquerda) ou (cima, esquerda), etc...
             #Vai ter sempre só 2 elementos
 
-    if adjMesmaDist[0] == (obtem_pos_col_int(pos),obtem_pos_lin(pos)-1) and adjMesmaDist[1] == (obtem_pos_col_int(pos),obtem_pos_lin(pos)+1) and obtem_pos_col_int(pos)>obtem_pos_col_int(poscentral):
+    if adj_mesma_dist[0] == (obtem_pos_col_int(pos),obtem_pos_lin(pos)-1) and adj_mesma_dist[1] == (obtem_pos_col_int(pos),obtem_pos_lin(pos)+1) and obtem_pos_col_int(pos)>obtem_pos_col_int(pos_central):
         #  /\    |
         #  |  ,  |  e está à direita do centro  >> Vai ser a segunda posição da lista para sentido horário
         #  |    \/
-        return adjMesmaDist[-1] if clockwise else adjMesmaDist[0]
+        return adj_mesma_dist[-1] if clockwise else adj_mesma_dist[0]
     
-    elif adjMesmaDist[0] == (obtem_pos_col_int(pos)+1,obtem_pos_lin(pos)) and adjMesmaDist[1] == (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)) and obtem_pos_lin(pos)>obtem_pos_lin(poscentral):
+    elif adj_mesma_dist[0] == (obtem_pos_col_int(pos)+1,obtem_pos_lin(pos)) and adj_mesma_dist[1] == (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)) and obtem_pos_lin(pos)>obtem_pos_lin(pos_central):
         
         #  --> , <-- e está abaixo do centro  >> Vai ser a segunda posição da lista para sentido horário
-        return adjMesmaDist[-1] if clockwise else adjMesmaDist[0]
+        return adj_mesma_dist[-1] if clockwise else adj_mesma_dist[0]
 
-    elif adjMesmaDist[0] == (obtem_pos_col_int(pos),obtem_pos_lin(pos)-1) and adjMesmaDist[1] == (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)):
+    elif adj_mesma_dist[0] == (obtem_pos_col_int(pos),obtem_pos_lin(pos)-1) and adj_mesma_dist[1] == (obtem_pos_col_int(pos)-1,obtem_pos_lin(pos)):
         
         #  /\
         #  |  ,  <--  (canto inferior direito da òrbita)  >> Vai ser a segunda posição da lista para sentido horário
         #  |
-        return adjMesmaDist[-1] if clockwise else adjMesmaDist[0]
+        return adj_mesma_dist[-1] if clockwise else adj_mesma_dist[0]
         
     else:
-        return adjMesmaDist[0] if clockwise else adjMesmaDist[-1]
+        return adj_mesma_dist[0] if clockwise else adj_mesma_dist[-1]
   
 def roda_tabuleiro(tab):
     """FAZER DOCSTRINGS"""
@@ -420,25 +418,25 @@ def roda_tabuleiro(tab):
 
 def verifica_linha_pedras(tab, pos, ped, k):
     """FAZER DOCSTRINGS"""
-    def verifica_linha_pedras_aux(elem, tab, pos, ped, k):
-        elemSeq=[] #Lista para guardar a sequência detetada temporariamente
+    def verifica_linha_pedras_aux(elem, tab1, pos1, ped1, k1):
+        elem_seq=[] #Lista para guardar a sequência detetada temporariamente
         for i in elem:
-            if len(elemSeq)>=k and pos in elemSeq:
+            if len(elem_seq)>=k1 and pos1 in elem_seq:
                 #Já temos uma sequência que cumpre os requisitos, já nem é preciso correr mais a função
                 return True
-            elif len(elemSeq)==0:
+            elif len(elem_seq)==0:
                 #A lista começa vazia, por isso temos de adicionar o primeiro elemento da lista e começar a avaliação para o segundo
-                elemSeq.append(i[0])
-            elif i[1]==obtem_pedra(tab, elemSeq[-1]):
+                elem_seq.append(i[0])
+            elif i[1]==obtem_pedra(tab1, elem_seq[-1]):
                 #Estamos perante uma sequência, ou seja, o valor atualmente lido é igual ao anterior
-                elemSeq.append(i[0])
+                elem_seq.append(i[0])
             else:
                 #O valor não é igual, ou seja, já não existe sequência
-                elemSeq.clear()
-                elemSeq.append(i[0]) #Volta a adicionar o último valor para a próxima verificação funcionar
+                elem_seq.clear()
+                elem_seq.append(i[0]) #Volta a adicionar o último valor para a próxima verificação funcionar
 
-        if len(elemSeq)>=k and (pos in elemSeq):
-            #Se houver sequência mas acabar o for loop, deve checar aqui se é sequência
+        if len(elem_seq)>=k1 and (pos1 in elem_seq):
+            #Se houver sequência, mas acabar o for loop, deve checar aqui se é sequência
             return True
         #Se saiu do for loop e não retornou antes é porque não há sequência
         return False
@@ -467,17 +465,17 @@ def eh_fim_jogo(tab):
 
 def escolhe_movimento_manual(tab):
     """FAZER DOCSTRINGS"""
-    def verifica_posicao(str):
+    def verifica_posicao(expr):
         #Função auxiliar para verificar se a posição inserida pelo utilizador é válida
         #Nunca retorna erros
-        if not (type(str[0])==str and str[1:].isdigit()):
+        if not (type(expr[0]) == expr and expr[1:].isdigit()):
             return False
-        if not (2<=len(str)<=3 and ord(str[0]) in tuple(range(97, 107)) and 1<=str[1:]<=10):
+        if not (2 <= len(expr) <= 3 and ord(expr[0]) in tuple(range(97, 107)) and 1 <= expr[1:] <= 10):
             return False
         return True
     
-    breakTrigger=False
-    while not breakTrigger:
+    break_trigger=False
+    while not break_trigger:
         x = input("Escolha uma posicao livre:")
         if not verifica_posicao(x):
             continue
@@ -488,7 +486,7 @@ def escolhe_movimento_manual(tab):
                     #Verificar se a posição inserida é uma posição válida
                     #A expressão serve para calcular o número de órbitas
                     if not eh_pedra_jogador(obtem_pedra(tab, y)):  #Verificar se a posição inserida é uma posição livre
-                        breakTrigger=True
+                        break_trigger=True
     return y
 
 def escolhe_movimento_auto(tab, ped, lvl):
@@ -497,18 +495,18 @@ def escolhe_movimento_auto(tab, ped, lvl):
     k=2*n
 
     if lvl=='facil':
-        tabOneRotation = roda_tabuleiro(tab.copy())
-        for i in ordena_posicoes(tuple(tabOneRotation.keys()), n):
+        tab_one_rotation = roda_tabuleiro(tab.copy())
+        for i in ordena_posicoes(tuple(tab_one_rotation.keys()), n):
             #i corresponde ao valor do tuplo que contém as posições ordenadas de menor>>maior órbita (ordem do tabuleiro)
             #Na menor órbita é a prioridade
-            for i2 in obtem_posicoes_pedra(tabOneRotation, ped):
+            for i2 in obtem_posicoes_pedra(tab_one_rotation, ped):
                 #i2 corresponde ao valor do tuplo que contém todas as posições do jogador selecionado
-                if (i in obtem_posicoes_adjacentes(i2, n, True)) and not eh_pedra_jogador(obtem_pedra(tabOneRotation, i)):
+                if (i in obtem_posicoes_adjacentes(i2, n, True)) and not eh_pedra_jogador(obtem_pedra(tab_one_rotation, i)):
                     #A posição de menor órbita tem de ser adjacente a uma das peças do jogador selecionado
                     #e tem de estar livre
                     #O roda_tabuleiro obtem a posição seguinte no sentido anti-horário
                     #Para voltar a posição anterior, é só rodar no sentido horário
-                    return obtem_posicao_seguinte(tabOneRotation, i, True)
+                    return obtem_posicao_seguinte(tab_one_rotation, i, True)
 
         #se o programa chegou aqui é porque não arranjou nenhuma posição adjacente para jogar
         #ou seja, tem de jogar na posição livre mais perto do centro
@@ -518,27 +516,27 @@ def escolhe_movimento_auto(tab, ped, lvl):
             
 
     elif lvl=='normal':
-        tabOneRotation = roda_tabuleiro(tab.copy())
-        livres = obtem_posicoes_pedra(tabOneRotation, cria_pedra_neutra())
+        tab_one_rotation = roda_tabuleiro(tab.copy())
+        livres = obtem_posicoes_pedra(tab_one_rotation, cria_pedra_neutra())
         for l in range(k,0,-1):
             #Começa pelo maior valor de k e vai diminuindo se não encontrar nenhuma posição
             for pos1 in livres:
-                tab1 = coloca_pedra(tabOneRotation.copy(),pos1,ped)
+                tab1 = coloca_pedra(tab_one_rotation.copy(),pos1,ped)
                 if verifica_linha_pedras(tab1,pos1,ped,l):
                     #Se a pedra a colocar cria uma linha vencedora, então temos de a colocar no tabuleiro original
                     #para isso é obter a posição seguinte no sentido contrário à rotação (neste caso, sentido horário)
-                    return obtem_posicao_seguinte(tabOneRotation, pos1, True)
+                    return obtem_posicao_seguinte(tab_one_rotation, pos1, True)
                 
             #Se não encontrou nenhuma posição onde ganhe à 1ª jogada, então tem de impedir o adversário
-            tabTwoRotation = roda_tabuleiro(tabOneRotation.copy())
-            livres2 = obtem_posicoes_pedra(tabTwoRotation, cria_pedra_neutra())
+            tab_two_rotation = roda_tabuleiro(tab_one_rotation.copy())
+            livres2 = obtem_posicoes_pedra(tab_two_rotation, cria_pedra_neutra())
             for pos2 in livres2:
-                tab2 = coloca_pedra(tabTwoRotation.copy(),pos2,-ped)
+                tab2 = coloca_pedra(tab_two_rotation.copy(),pos2,-ped)
                 #O "-ped" obtém a pedra do adversário
                 if verifica_linha_pedras(tab2,pos2,-ped,l):
                     #Se a pedra do adversário faz linha após 2 rotações, então jogamos nessa posição no tab. original agora
                     #Para isso, temos de obter a posição seguinte 2 veses no sentido contrário à rotação (sentido horário)
-                    return obtem_posicao_seguinte(tabTwoRotation, obtem_posicao_seguinte(tabTwoRotation, pos2, True), True)
+                    return obtem_posicao_seguinte(tab_two_rotation, obtem_posicao_seguinte(tab_two_rotation, pos2, True), True)
                 
 def orbito(n, modo, jog):
     """FAZER DOCSTRINGS"""
@@ -554,30 +552,30 @@ def orbito(n, modo, jog):
     else:
         print("Jogo para dois jogadores.")
     
-    playerToPlay="me" if jog=='X' else "pc" #Começa sempre o jogador com as pedras pretas
-    myPieces=cria_pedra_preta() if jog=='X' else cria_pedra_branca()
-    pcPieces=cria_pedra_branca() if jog=='X' else cria_pedra_preta()
+    player_to_play="me" if jog=='X' else "pc" #Começa sempre o jogador com as pedras pretas
+    my_pieces=cria_pedra_preta() if jog=='X' else cria_pedra_branca()
+    pc_pieces=cria_pedra_branca() if jog=='X' else cria_pedra_preta()
     tab = cria_tabuleiro_vazio(n)
     print(tabuleiro_para_str(tab))
-    #Para o modo de 2 jogadores, o jogador1 é o myPieces e o jogador2 é o pcPieces
+    #Para o modo de 2 jogadores, o jogador1 é o my_pieces e o jogador2 é o pc_pieces
     while not eh_fim_jogo(tab):
-        if playerToPlay=="me":
-            print("Turno do jogador.") if modo in ('facil', 'normal') else print(f"Turno do jogador {pedra_para_str(myPieces)}.")
-            posToAdd=escolhe_movimento_manual(tab)
-            coloca_pedra(tab, posToAdd, myPieces)
-            playerToPlay="pc" #Eu já joguei/jogador1 jogou, agora o próximo é o computador/jogador2
+        if player_to_play=="me":
+            print("Turno do jogador.") if modo in ('facil', 'normal') else print(f"Turno do jogador {pedra_para_str(my_pieces)}.")
+            pos_to_add=escolhe_movimento_manual(tab)
+            coloca_pedra(tab, pos_to_add, my_pieces)
+            player_to_play="pc" #Eu já joguei/jogador1 jogou, agora o próximo é o computador/jogador2
             #Verificar se o eu/jogador1 ganhou com esta jogada
             print(tabuleiro_para_str(tab))
-            if verifica_linha_pedras(tab,posToAdd, myPieces, 2*n): #Se for true, eu ganhei/jogador1 ganhou
-                print("VITORIA") if modo in ('facil', 'normal') else print(f"VITORIA DO JOGADOR {pedra_para_str(myPieces)}.")
-                return myPieces
-        elif playerToPlay=="pc":
-            print(f"Turno do jogador {pedra_para_str(pcPieces)}.") if modo=='2jogadores' else None
-            posToAdd=(escolhe_movimento_auto(tab, pcPieces, modo) if modo in ('facil', 'normal') else escolhe_movimento_manual(tab))
-            coloca_pedra(tab, posToAdd, pcPieces)
-            playerToPlay="me" #O computador/jogador2 jogou, por isso sou eu
+            if verifica_linha_pedras(tab,pos_to_add, my_pieces, 2*n): #Se for true, eu ganhei/jogador1 ganhou
+                print("VITORIA") if modo in ('facil', 'normal') else print(f"VITORIA DO JOGADOR {pedra_para_str(my_pieces)}.")
+                return my_pieces
+        elif player_to_play=="pc":
+            print(f"Turno do jogador {pedra_para_str(pc_pieces)}.") if modo=='2jogadores' else None
+            pos_to_add=(escolhe_movimento_auto(tab, pc_pieces, modo) if modo in ('facil', 'normal') else escolhe_movimento_manual(tab))
+            coloca_pedra(tab, pos_to_add, pc_pieces)
+            player_to_play="me" #O computador/jogador2 jogou, por isso sou eu
             print(tabuleiro_para_str(tab))
             #Verificar se o pc/jogador2 ganhou com esta jogada
-            if verifica_linha_pedras(tab, posToAdd, pcPieces, 2*n): #Se for true, o computador/jogador1 ganhou
-                print("DERROTA") if modo in ('facil', 'normal') else print(f"VITORIA DO JOGADOR {pedra_para_str(pcPieces)}.")
-                return pcPieces
+            if verifica_linha_pedras(tab, pos_to_add, pc_pieces, 2*n): #Se for true, o computador/jogador1 ganhou
+                print("DERROTA") if modo in ('facil', 'normal') else print(f"VITORIA DO JOGADOR {pedra_para_str(pc_pieces)}.")
+                return pc_pieces
