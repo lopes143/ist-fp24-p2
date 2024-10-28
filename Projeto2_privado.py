@@ -1,6 +1,4 @@
 # This is the Python script for your project
-from stringprep import c22_specials
-
 
 #TAD posicao
 #Representação da posição é um tuplo, sendo o primeiro elemento a coluna e o segundo a linha, começando ambos em 1.
@@ -539,12 +537,16 @@ def roda_tabuleiro(tab):
         tab (tabuleiro): Tabuleiro a ser modificado
     Returns:
         tabuleiro: Tabuleiro rodado"""
-    tab_new=tab.copy()
-    for i in tab.keys():
-        #Cada chave é única e corresponde a uma e só uma posição
-        #Ou seja, ao copiar os valores para o novo tabuleiro, não deve haver conflitos entre pedras
+    tab_new=cria_copia_tabuleiro(tab)
+    todas_as_posicoes = obtem_posicoes_pedra(tab, cria_pedra_preta()) + obtem_posicoes_pedra(tab,cria_pedra_branca()) + obtem_posicoes_pedra(tab, cria_pedra_neutra())
+    #todas_as_posicoes corresponde a todas as posições ocupadas por pedras, quer sejam pretas, brancas ou neutras.
+    #Como os dois tabuleiros (inicial e rodado) têm a mesma dimensão, o tuplo de posições é o mesmo para ambos
+
+    for i in todas_as_posicoes:
+        #Ao copiar os valores para o novo tabuleiro, não deve haver conflitos entre pedras
+        #Pois cada posição do tabuleiro inicial corresponde a uma e só uma posição no tabuleiro rodado para um determinado sentido
         coloca_pedra(tab_new, obtem_posicao_seguinte(tab, i, False), obtem_pedra(tab, i))
-    for i in tab_new.keys():
+    for i in todas_as_posicoes:
         #Substituir os valores do tabuleiro temporário no tabuleiro original
         coloca_pedra(tab, i, obtem_pedra(tab_new, i))
     return tab
@@ -662,9 +664,12 @@ def escolhe_movimento_auto(tab, ped, lvl):
     n=obtem_numero_orbitas(tab)
     k=2*n
     ped_adversario=cria_pedra_branca() if ped==cria_pedra_preta() else cria_pedra_preta()
+    todas_as_posicoes = obtem_posicoes_pedra(tab, cria_pedra_preta()) + obtem_posicoes_pedra(tab,cria_pedra_branca()) + obtem_posicoes_pedra(tab, cria_pedra_neutra())
+    # Tuplo com todas as posições do tabuleiro, alternativa a tab.keys(), que é exclusivo a dicionários
+    # Como os tabuleiros inicial e rodados têm a mesma dimensão, o tuplo de posições é o mesmo para todos
     if lvl=='facil':
         tab_one_rotation = roda_tabuleiro(cria_copia_tabuleiro(tab))
-        for i in ordena_posicoes(tuple(tab_one_rotation.keys()), n):
+        for i in ordena_posicoes(todas_as_posicoes, n):
             #i corresponde ao valor do tuplo que contém as posições ordenadas de menor>>maior órbita (ordem do tabuleiro)
             #Na menor órbita é a prioridade
             for i2 in obtem_posicoes_pedra(tab_one_rotation, ped):
@@ -678,8 +683,6 @@ def escolhe_movimento_auto(tab, ped, lvl):
 
         #se o programa chegou aqui é porque não arranjou nenhuma posição adjacente para jogar,
         #ou seja, tem de jogar na posição livre mais perto do centro
-        todas_as_posicoes = obtem_posicoes_pedra(tab, cria_pedra_preta())+obtem_posicoes_pedra(tab, cria_pedra_branca())+obtem_posicoes_pedra(tab, cria_pedra_neutra())
-            #Tuplo com todas as posições do tabuleiro, alternativa a tab.keys(), que é exclusivo a dicionários
 
         for j in ordena_posicoes(todas_as_posicoes, n):
             if not eh_pedra_jogador(obtem_pedra(tab, j)):
@@ -772,4 +775,5 @@ def orbito(n, modo, jog):
 
     #Se o programa chegou aqui e não deu nenhum return, é porque o jogo acabou, mas ninguém ganhou
     #Ou seja, é um empate
-    return "EMPATE"
+    print("EMPATE")
+    return cria_pedra_neutra()
