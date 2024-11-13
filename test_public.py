@@ -1,6 +1,6 @@
 import pytest 
 import sys
-import Projeto2_privado as fp # <--- Change the name projectoFP to the file name with your project
+import FP2425P2 as fp # <--- Change the name projectoFP to the file name with your project
 
 class TestPublicPosicao:
 
